@@ -2,7 +2,7 @@
 
 A JSON parser and fixer with zero dependencies. It takes _any_ input and produces valid JSON. No AI involved.
 
-This is the library behind [fjson](https://github.com/matx64/fjson), which also has a [web page](https://matx64.github.io/fjson) and a command-line tool.
+This is the library behind [fjson](https://github.com/matx64/fjson), which also has a [web page](https://fjson.matx.dev) and a command-line tool.
 
 ## Installation
 
