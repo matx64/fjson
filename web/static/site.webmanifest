@@ -1,22 +1,15 @@
 {
-  "name": "fjson - Fix Any JSON",
+  "name": "fjson",
   "short_name": "fjson",
-  "description": "A JSON parser and fixer that takes any input and produces valid JSON",
+  "description": "Paste broken JSON, get valid JSON.",
   "icons": [
-    {
-      "src": "/android-chrome-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/android-chrome-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#5a5a94",
+  "background_color": "#f3f3f8",
   "display": "standalone",
-  "start_url": "/",
-  "orientation": "any"
+  "start_url": "../",
+  "scope": "../"
 }
