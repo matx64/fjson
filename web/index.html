@@ -27,6 +27,12 @@
     <link rel="apple-touch-icon" href="./static/apple-touch-icon.png" />
     <link rel="manifest" href="./static/site.webmanifest" />
 
+    <script>
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
     <link rel="stylesheet" href="./style.css" />
     <link rel="modulepreload" href="./pkg/fjson_wasm.js" />
     <link rel="preload" href="./pkg/fjson_wasm_bg.wasm" as="fetch" type="application/wasm" crossorigin />
@@ -38,10 +44,21 @@
       <img src="./static/favicon.svg" alt="" width="36" height="36" />
       <h1>fjson</h1>
       <p>Paste broken JSON, get valid JSON.</p>
-      <nav aria-label="Project">
-        <a href="https://github.com/matx64/fjson">GitHub</a>
-        <a href="https://crates.io/crates/fjson-core">Rust crate</a>
-      </nav>
+      <fieldset class="theme">
+        <legend class="visually-hidden">Theme</legend>
+        <label title="System">
+          <input type="radio" name="theme" value="system" aria-label="System" checked />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM9 20h6M12 16v4" /></svg>
+        </label>
+        <label title="Light">
+          <input type="radio" name="theme" value="light" aria-label="Light" />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></svg>
+        </label>
+        <label title="Dark">
+          <input type="radio" name="theme" value="dark" aria-label="Dark" />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+        </label>
+      </fieldset>
     </header>
 
     <main>
@@ -49,7 +66,7 @@
         <div class="toolbar">
           <h2 id="input-title">Input</h2>
           <button type="button" id="example">Example</button>
-          <button type="button" id="open">Open file</button>
+          <button type="button" id="open">Open</button>
           <button type="button" id="clear" disabled>Clear</button>
           <input type="file" id="file" hidden />
         </div>
@@ -60,7 +77,6 @@
           spellcheck="false"
           autocapitalize="off"
           autocomplete="off"
-          autofocus
         ></textarea>
       </section>
 
@@ -77,6 +93,7 @@
 
     <footer class="site-footer">
       <p>Everything runs in your browser. Your JSON is never uploaded.</p>
+      <a href="https://github.com/matx64/fjson">GitHub</a>
     </footer>
 
     <noscript>fjson needs JavaScript and WebAssembly to run.</noscript>

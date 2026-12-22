@@ -9,6 +9,12 @@ const DEEPEST_INDENT = "\n" + "   ".repeat(256);
 const TOKENS =
   /("[^"\\]*(?:\\.[^"\\]*)*")(:)?|(true|false|null)|(-?\d[\d.eE+-]*)/g;
 
+const THEME_COLORS = [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) => ({
+  meta,
+  media: meta.media,
+  scheme: meta.media.includes("dark") ? "dark" : "light",
+}));
+
 const byId = (id) => document.getElementById(id);
 const input = byId("input");
 const inputPane = byId("input-pane");
@@ -24,6 +30,22 @@ let result = "";
 let debounce;
 let copyReset;
 let lastOpened = 0;
+
+function applyTheme(theme) {
+  if (theme === "system") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+
+  for (const { meta, media, scheme } of THEME_COLORS) {
+    meta.media = theme === "system" ? media : theme === scheme ? "all" : "not all";
+  }
+}
+
+function saveTheme(theme) {
+  try {
+    if (theme === "system") localStorage.removeItem("theme");
+    else localStorage.setItem("theme", theme);
+  } catch {}
+}
 
 function setStatus(text, kind = "") {
   status.textContent = text;
@@ -106,6 +128,17 @@ async function openFile(source) {
     if (id === lastOpened) setStatus("Could not read that file", "error");
   }
 }
+
+const savedTheme = document.documentElement.dataset.theme ?? "system";
+document.querySelector(`[name="theme"][value="${savedTheme}"]`).checked = true;
+applyTheme(savedTheme);
+
+document.querySelector(".theme").addEventListener("change", ({ target }) => {
+  applyTheme(target.value);
+  saveTheme(target.value);
+});
+
+if (matchMedia("(pointer: fine)").matches) input.focus();
 
 input.addEventListener("input", () => {
   clearTimeout(debounce);

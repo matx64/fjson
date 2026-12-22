@@ -25,4 +25,4 @@ Open http://localhost:8000. Run the `wasm-pack` command again after you change `
 
 ## Publishing
 
-Run the "Build Web WASM and Publish Page" workflow from the Actions tab. It tests the code, builds the module and deploys this directory to GitHub Pages.
+Run the "CI and publish" workflow on `main` from the Actions tab. It tests the code, builds the module and deploys this directory to GitHub Pages. Pull requests and pushes to `main` run the same tests and build but do not deploy.
