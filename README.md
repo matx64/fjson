@@ -2,7 +2,7 @@
 
 **fjson** is a JSON parser and fixer with zero dependencies. It takes _any_ input and produces valid JSON. No AI involved.
 
-Try it at https://matx64.github.io/fjson.
+Try it at https://fjson.matx.dev.
 
 ![The fjson web page with broken JSON on the left and the repaired, formatted JSON on the right](.github/hero.png)
 
@@ -30,7 +30,7 @@ The real output is indented with three spaces. The table shows it on one line.
 
 ## Use it
 
-**Web.** Open https://matx64.github.io/fjson. The page runs in your browser and never uploads your JSON.
+**Web.** Open https://fjson.matx.dev. The page runs in your browser and never uploads your JSON.
 
 **Command line.** Install [`fjson-cli`](cli/README.md) with Cargo, then pipe JSON through it:
 

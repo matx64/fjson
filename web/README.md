@@ -1,6 +1,6 @@
 # fjson web
 
-The page at https://matx64.github.io/fjson. It is plain HTML, CSS and JavaScript with no external requests and no build step other than the WebAssembly module.
+The page at https://fjson.matx.dev. It is plain HTML, CSS and JavaScript with no external requests and no build step other than the WebAssembly module.
 
 ## Running locally
 
@@ -22,7 +22,17 @@ Open http://localhost:8000. Run the `wasm-pack` command again after you change `
 | `app.js`             | Loads the module and updates the output as you type       |
 | `static/favicon.svg` | The logo. The PNG and ICO icons are exports of this file. |
 | `pkg/`               | wasm-pack output, ignored by git                          |
+| `.assetsignore`      | Files that are not deployed                               |
 
 ## Publishing
 
-Run the "CI and publish" workflow on `main` from the Actions tab. It tests the code, builds the module and deploys this directory to GitHub Pages. Pull requests and pushes to `main` run the same tests and build but do not deploy.
+Run the "CI and publish" workflow on `main` from the Actions tab. It tests the code, builds the module and deploys this directory to Cloudflare Workers as static assets. Pull requests and pushes to `main` run the same tests and build but do not deploy.
+
+[`wrangler.jsonc`](../wrangler.jsonc) sets the Worker name and the `fjson.matx.dev` domain. Cloudflare creates the DNS record and the certificate on the first deploy. Files listed in `.assetsignore` are not uploaded.
+
+The workflow needs two repository secrets:
+
+| Secret                  | Value                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `CLOUDFLARE_API_TOKEN`  | A token made from the "Edit Cloudflare Workers" template, limited to your account and the `matx.dev` zone     |
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID from the Cloudflare dashboard                                                                 |
