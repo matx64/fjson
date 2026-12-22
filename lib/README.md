@@ -69,7 +69,7 @@ assert_eq!(
 
 - `fix` reads one JSON value and ignores anything after it.
 - The value must come first. `fix` does not search for JSON inside other text.
-- Object keys need single or double quotes. `fix` does not support unquoted keys and loses their values.
+- String values need single or double quotes. An unquoted word becomes `true` if it starts with `t`, `false` if it starts with `f`, and `null` otherwise.
 - When a key repeats, the last value wins.
 - `fix` replaces arrays and objects nested deeper than 256 levels with `null`.
 

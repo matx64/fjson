@@ -188,9 +188,6 @@ fn test_objects() {
         String::from("{\n   \"key\": null\n}"),
         fix("{\"key\" value}")
     );
-    assert_eq!(String::from("{}"), fix("{123: 1}"));
-    assert_eq!(String::from("{}"), fix("{true: 1}"));
-    assert_eq!(String::from("{}"), fix("{null: 2}"));
 
     assert_eq!(String::from("{\n   \"\": 1\n}"), fix("{\"\": 1}"));
     assert_eq!(String::from("{\n   \"\": 1\n}"), fix("{\"\": 1,"));
@@ -330,6 +327,21 @@ fn test_empty() {
 #[test]
 fn test_repairs_without_losing_data() {
     let cases = [
+        (
+            "unquoted keys",
+            "{a: 1, $b-2 : {123: true}\n null: [2]}",
+            r#"{"a":1,"$b-2":{"123":true},"null":[2]}"#,
+        ),
+        (
+            "word without colon is not a key",
+            r#"[{foo}, {bar "a": 1}, {baz, b: 2}]"#,
+            r#"[{},{"a":1},{"b":2}]"#,
+        ),
+        (
+            "unquoted value is not a key",
+            r#"{"url": http://x.y, "at": 10:30, c: 1}"#,
+            r#"{"url":null,"at":10,"c":1}"#,
+        ),
         (
             "spaced stray quote in array",
             r#"{"a": ["5" "], "b": 7}"#,

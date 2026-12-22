@@ -303,37 +303,61 @@ impl<'a> Parser<'a> {
     fn parse_object(&mut self) -> Json {
         let mut members = Vec::new();
         let mut after_comma = true;
+        let mut after_gap = false;
         let mut after_single_quoted = false;
         self.next();
 
         loop {
             self.skip_whitespace();
 
-            match self.peek() {
-                None => break,
-                Some('}') => {
+            let Some(c) = self.peek() else { break };
+            let unread = self.rest.len();
+            let key = match c {
+                '}' => {
                     self.next();
                     break;
                 }
-                Some(c)
-                    if (c == '"' && (after_comma || !self.at_stray_quote()))
-                        || (c == '\'' && (after_comma || after_single_quoted)) =>
-                {
-                    let key = self.parse_string();
-                    self.take_while(|c| c == ':' || c.is_whitespace());
-                    members.push((key, self.parse_value()));
-                    after_comma = false;
-                    after_single_quoted = c == '\'' && self.rest.starts_with(char::is_whitespace);
+                '"' if after_comma || !self.at_stray_quote() => Some(self.parse_string()),
+                '\'' if after_comma || (after_gap && after_single_quoted) => {
+                    Some(self.parse_string())
                 }
-                Some(c) => {
+                _ if after_comma || after_gap => self.parse_unquoted_key(),
+                _ => None,
+            };
+
+            if let Some(key) = key {
+                self.take_while(|c| c == ':' || c.is_whitespace());
+                members.push((key, self.parse_value()));
+                after_comma = false;
+                after_gap = self.rest.starts_with(char::is_whitespace);
+                after_single_quoted = c == '\'';
+            } else {
+                after_comma = c == ',';
+                after_gap = false;
+                if self.rest.len() == unread {
                     self.skip_garbage();
-                    after_comma = c == ',';
-                    after_single_quoted = false;
                 }
             }
         }
 
         Json::Object(keep_last_duplicates(members))
+    }
+
+    fn parse_unquoted_key(&mut self) -> Option<String> {
+        let word = self.take_while(|c| {
+            !c.is_whitespace() && !matches!(c, ':' | ',' | '"' | '\'' | '{' | '}' | '[' | ']')
+        });
+        if word.is_empty() {
+            return None;
+        }
+
+        self.skip_whitespace();
+        if self.peek() == Some(':') {
+            return Some(word.to_string());
+        }
+
+        self.dropped_text = true;
+        None
     }
 
     fn skip_container(&mut self) {
