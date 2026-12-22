@@ -14,6 +14,7 @@ Try it at https://matx64.github.io/fjson.
 | Missing, repeated or trailing commas | `[{"a": 1} {"b": 2},,]`  | `[{"a": 1}, {"b": 2}]`   |
 | Missing colons and values            | `{"a" 1, "b": }`         | `{"a": 1, "b": null}`    |
 | Single quotes, Python literals       | `{'a': True, 'b': None}` | `{"a": true, "b": null}` |
+| Unquoted keys                        | `{a: 1, b: 2}`           | `{"a": 1, "b": 2}`       |
 | Invalid numbers                      | `[0020, .5, 1., +3]`     | `[20, 0.5, 1.0, 3]`      |
 | JSON inside strings                  | `{"a": "{\"b\": 1}"}`    | `{"a": {"b": 1}}`        |
 
@@ -23,7 +24,7 @@ The real output is indented with three spaces. The table shows it on one line.
 
 - fjson reads one JSON value. It ignores anything after that value, so newline-delimited JSON needs one call per line.
 - The value must come first. fjson does not search for JSON inside other text, such as a log line that starts with a timestamp.
-- Object keys need single or double quotes. fjson does not support unquoted keys and loses their values, so `{a: 1}` becomes `{}`.
+- String values need single or double quotes. An unquoted word becomes `true` if it starts with `t`, `false` if it starts with `f`, and `null` otherwise.
 - When a key repeats, the last value wins.
 - fjson replaces arrays and objects nested deeper than 256 levels with `null`.
 
