@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -45,7 +47,7 @@ jobs:
       - run: wasm-pack build wasm --target web --out-dir ../web/pkg --release -- --locked
       - run: npx --yes wrangler@$WRANGLER_VERSION deploy --dry-run
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         with:
           name: pkg
           path: web/pkg
@@ -53,7 +55,7 @@ jobs:
           retention-days: 1
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: [check, build-web]
     runs-on: ubuntu-latest
     timeout-minutes: 10
