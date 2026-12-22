@@ -1,78 +1,72 @@
 # fjson
 
-**fjson** is a _zero-dependency_ JSON Parser and Fixer. It takes _any_ input and produces valid JSON. No AI involved.
+**fjson** is a JSON parser and fixer with zero dependencies. It takes _any_ input and produces valid JSON. No AI involved.
 
-<a href="https://postimg.cc/18JJ7vJ5">
-  <img src="https://i.postimg.cc/QMrwtP75/fjson-hero.webp" height="400" alt="fjson image" />
-</a>
+Try it at https://matx64.github.io/fjson.
 
-## Use Cases
+![The fjson web page with broken JSON on the left and the repaired, formatted JSON on the right](.github/hero.png)
 
-- **Truncated logs** - Fix JSON that was cut off due to log size limits or truncation
-- **Minified JSON** - Beautify and validate compressed JSON
-- **Partial data** - Recover valid JSON from incomplete API responses
-- **Nested JSON strings** - Automatically deserialize JSON stored inside string values
-- **Quick validation** - Check and fix JSON on the fly without strict parsing errors
+## What it fixes
 
-## Features
+| Problem                              | Input                    | Output                   |
+| ------------------------------------ | ------------------------ | ------------------------ |
+| Truncated input                      | `{"a": [1, {"b": "tex`   | `{"a": [1, {"b": "tex"}]}` |
+| Missing, repeated or trailing commas | `[{"a": 1} {"b": 2},,]`  | `[{"a": 1}, {"b": 2}]`   |
+| Missing colons and values            | `{"a" 1, "b": }`         | `{"a": 1, "b": null}`    |
+| Single quotes, Python literals       | `{'a': True, 'b': None}` | `{"a": true, "b": null}` |
+| Invalid numbers                      | `[0020, .5, 1., +3]`     | `[20, 0.5, 1.0, 3]`      |
+| JSON inside strings                  | `{"a": "{\"b\": 1}"}`    | `{"a": {"b": 1}}`        |
 
-- **Forgiving parser** - Never fails, always produces valid JSON
-- **Auto-repair** - Closes missing brackets, strings, completes partial values
-- **Nested deserialization** - Recursively parses JSON inside string values
-- **Number normalization** - Removes trailing zeros, fixes invalid formats
-- **Case-insensitive** - Normalizes TRUE/false/NULL to true/false/null
-- **Formatting** - Beautifies minified JSON output
-- **Zero dependencies** - Core library has no external dependencies
-- **Multiple targets** - Web, CLI, Rust library, and WebAssembly
+The real output is indented with three spaces. The table shows it on one line.
 
-## Installation
+## Limits
 
-### CLI
+- fjson reads one JSON value. It ignores anything after that value, so newline-delimited JSON needs one call per line.
+- The value must come first. fjson does not search for JSON inside other text, such as a log line that starts with a timestamp.
+- Object keys need single or double quotes. fjson does not support unquoted keys and loses their values, so `{a: 1}` becomes `{}`.
+- When a key repeats, the last value wins.
+- fjson replaces arrays and objects nested deeper than 256 levels with `null`.
 
-```bash
-cargo install fjson-cli
+## Use it
+
+**Web.** Open https://matx64.github.io/fjson. The page runs in your browser and never uploads your JSON.
+
+**Command line.** Install [`fjson-cli`](cli/README.md) with Cargo, then pipe JSON through it:
+
+```sh
+cargo install --git https://github.com/matx64/fjson fjson-cli
+echo '{"key": "value"' | fjson-cli
 ```
 
-Then pipe JSON through stdin:
+**Rust.** Add [`fjson-core`](lib/README.md) to your project:
 
-```bash
-cat input.json | fjson-cli
-echo '{"key": "value"}' | fjson-cli
+```sh
+cargo add fjson-core
 ```
 
-### Rust Library
+**JavaScript.** Build the [WebAssembly bindings](wasm/README.md) with wasm-pack.
 
-Add to `Cargo.toml`:
+## Development
 
-```toml
-[dependencies]
-fjson-core = "0.1"
+| Directory | Contents                                     |
+| --------- | -------------------------------------------- |
+| `lib`     | `fjson-core`, the parser and formatter       |
+| `cli`     | `fjson-cli`, which reads stdin and writes stdout |
+| `wasm`    | `fjson-wasm`, the WebAssembly bindings       |
+| `web`     | The web page, in plain HTML, CSS and JavaScript |
+
+You need Rust 1.88 or newer. CI runs these checks on every pull request:
+
+```sh
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 ```
 
-### WebAssembly
-
-```bash
-cargo install wasm-pack
-wasm-pack build wasm --target web --out-dir ../web/pkg --release
-```
-
-## Usage
-
-**Web:** https://matx64.github.io/fjson
-
-**Library:** https://crates.io/crates/fjson-core
-
-**CLI and WebAssembly:** Check the latest [Release Docs](https://github.com/matx64/fjson/releases/latest).
-
-## Project Structure
-
-- **lib** (`fjson-core`) - Core parsing library with zero external dependencies
-- **cli** (`fjson-cli`) - Command-line interface for stdin/stdout processing
-- **wasm** (`fjson-wasm`) - WebAssembly bindings for browser usage
-- **web** - Web interface demo
+[web/README.md](web/README.md) explains how to run and publish the page.
 
 ## License
 
 Copyright © 2025-present, [fjson Contributors](https://github.com/matx64/fjson/graphs/contributors).
 
-This project is [MIT](https://github.com/matx64/fjson/blob/main/LICENSE) licensed.
+This project is [MIT](LICENSE) licensed.
