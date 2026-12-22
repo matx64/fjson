@@ -66,6 +66,13 @@ cargo test --workspace
 
 [web/README.md](web/README.md) explains how to run and publish the page.
 
+## Releasing
+
+1. Set the new `version` in [Cargo.toml](Cargo.toml), run `cargo check` to update `Cargo.lock`, and merge to `main`.
+2. Publish a GitHub release whose tag is that version, such as `0.2.0`.
+
+The "CI and publish" workflow then deploys the web page and publishes `fjson-core` to crates.io. It skips the crate when that version is already there. A manual run on `main` does the same.
+
 ## License
 
 Copyright © 2025-present, [fjson Contributors](https://github.com/matx64/fjson/graphs/contributors).
