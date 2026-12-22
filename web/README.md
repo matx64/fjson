@@ -1,35 +1,28 @@
-# fjson-web
+# fjson web
 
-Web interface for the fjson JSON parser and fixer.
+The page at https://matx64.github.io/fjson. It is plain HTML, CSS and JavaScript with no external requests and no build step other than the WebAssembly module.
 
-## Building
+## Running locally
 
-Build the wasm library targeting web with [wasm-pack](https://github.com/drager/wasm-pack):
-
-```sh
-wasm-pack build ../wasm --target web --out-dir pkg --release
-```
-
-## Running Locally
-
-Serve the `web/` directory with any static file server:
+Install [wasm-pack](https://github.com/wasm-bindgen/wasm-pack), then run these commands from the repository root:
 
 ```sh
-python3 -m http.server 8000
-# or
-npx serve .
+wasm-pack build wasm --target web --out-dir ../web/pkg --release
+python3 -m http.server 8000 -d web
 ```
 
-Then open http://localhost:8000
+Open http://localhost:8000. Run the `wasm-pack` command again after you change `lib` or `wasm`.
 
-## Features
+## Files
 
-- Real-time JSON fixing and formatting
-- Copy to clipboard functionality
-- Clean, responsive interface
-- Works entirely in the browser (no server needed)
-- Supports all modern browsers
+| File                 | Contents                                                  |
+| -------------------- | --------------------------------------------------------- |
+| `index.html`         | Markup                                                    |
+| `style.css`          | Styles, with light and dark colors defined at the top     |
+| `app.js`             | Loads the module and updates the output as you type       |
+| `static/favicon.svg` | The logo. The PNG and ICO icons are exports of this file. |
+| `pkg/`               | wasm-pack output, ignored by git                          |
 
-## Live Demo
+## Publishing
 
-https://matx64.github.io/fjson
+Run the "Build Web WASM and Publish Page" workflow from the Actions tab. It tests the code, builds the module and deploys this directory to GitHub Pages.
