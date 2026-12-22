@@ -26,7 +26,7 @@ Open http://localhost:8000. Run the `wasm-pack` command again after you change `
 
 ## Publishing
 
-Run the "CI and publish" workflow on `main` from the Actions tab. It tests the code, builds the module and deploys this directory to Cloudflare Workers as static assets. Pull requests and pushes to `main` run the same tests and build but do not deploy.
+Publish a GitHub release. The "CI and publish" workflow tests the code, builds the module and deploys this directory to Cloudflare Workers as static assets. To deploy without a release, run the workflow on `main` from the Actions tab. Pull requests and pushes to `main` run the same tests and build but do not deploy.
 
 [`wrangler.jsonc`](../wrangler.jsonc) sets the Worker name and the `fjson.matx.dev` domain. Cloudflare creates the DNS record and the certificate on the first deploy. Files listed in `.assetsignore` are not uploaded.
 
