@@ -1,50 +1,41 @@
 # fjson-cli
 
-Command-line interface for the fjson JSON parser and fixer. Reads from stdin, writes to stdout.
+Command-line version of [fjson](https://github.com/matx64/fjson). It reads broken JSON from stdin and writes valid, formatted JSON to stdout.
 
 ## Installation
 
-```bash
-cargo install fjson-cli
+```sh
+cargo install --git https://github.com/matx64/fjson fjson-cli
 ```
 
 ## Usage
 
-Pipe JSON through stdin:
-
 ```sh
-cat input.json | fjson-cli
+fjson-cli < broken.json > fixed.json
 ```
-
-Or pipe directly:
-
-```sh
-echo '{"key": "value"}' | fjson-cli
-```
-
-## Examples
 
 Fix truncated JSON:
 
 ```sh
-echo '{"request_id": 123, "status": "success", "data": {"items": [{"id": 1}, {"id": 2' | fjson-cli
+echo '{"status": "success", "items": [{"id": 1}, {"id": 2' | fjson-cli
 ```
 
-Process log files with truncated JSON:
-
-```sh
-tail -n 100 application.log | grep json | fjson-cli > fixed.json
-```
-
-Beautify minified JSON:
+Format a minified response:
 
 ```sh
 curl -s https://api.example.com/data | fjson-cli
 ```
 
-## Notes
+fjson reads one JSON value per run. For a file with one JSON value per line, run it once per line:
 
-- Reads from stdin, outputs to stdout
-- Never fails on invalid input - always produces valid JSON
-- Automatically closes missing brackets and strings
-- Deserializes nested JSON strings
+```sh
+while IFS= read -r line; do printf '%s' "$line" | fjson-cli; done < app.log
+```
+
+## Behavior
+
+- Broken JSON is not an error. The exit code is 0 unless reading stdin or writing stdout fails.
+- Empty input prints `null`.
+- Bytes that are not valid UTF-8 become `�` (U+FFFD).
+
+The [main README](https://github.com/matx64/fjson#readme) lists what fjson fixes and its limits.

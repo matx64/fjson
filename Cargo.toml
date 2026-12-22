@@ -1,3 +1,13 @@
 [workspace]
 members = ["lib", "cli", "wasm"]
 resolver = "3"
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.88"
+repository = "https://github.com/matx64/fjson"
+license = "MIT"
+
+[workspace.dependencies]
+fjson-core = { path = "lib", version = "0.2.0" }

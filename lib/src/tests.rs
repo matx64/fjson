@@ -265,15 +265,14 @@ fn test_deserialize() {
    "a": {
       "b": null
    },
-   "c\": 1}": null,
-   "}": null
+   "c\": 1}": null
 }"#
     );
 
     assert_eq!(
         fix(r#"{"valid": "{1}", "invalid": "not json"}"#),
         r#"{
-   "valid": {},
+   "valid": "{1}",
    "invalid": "not json"
 }"#
     );
@@ -281,7 +280,7 @@ fn test_deserialize() {
     assert_eq!(
         fix(r#"["{1}", "{\"key\": 2}"]"#),
         r#"[
-   {},
+   "{1}",
    {
       "key": 2
    }
@@ -326,4 +325,125 @@ fn test_empty() {
     );
 
     assert_eq!(String::from("1e999"), fix("1e999"));
+}
+
+#[test]
+fn test_repairs_without_losing_data() {
+    let cases = [
+        (
+            "spaced stray quote in array",
+            r#"{"a": ["5" "], "b": 7}"#,
+            r#"{"a":["5"],"b":7}"#,
+        ),
+        (
+            "stray quote in object",
+            r#"{"a": "5"", "b": 7}"#,
+            r#"{"a":"5","b":7}"#,
+        ),
+        (
+            "keys and items that start with a comma",
+            r#"{", a": 1, "b": [", c"]}"#,
+            r#"{",a":1,"b":[",c"]}"#,
+        ),
+        (
+            "missing commas before literals",
+            r#"["a" true null 2]"#,
+            r#"["a",true,null,2]"#,
+        ),
+        (
+            "missing comma, single quotes",
+            r#"{'a': ['x' 'y'] 'b': 2}"#,
+            r#"{"a":["x","y"],"b":2}"#,
+        ),
+        (
+            "stray quote in array",
+            r#"{"a": ["5""], "b": 7}"#,
+            r#"{"a":["5"],"b":7}"#,
+        ),
+        (
+            "apostrophe in array",
+            r#"[5 'oclock, {"a": 1}]"#,
+            r#"[5,{"a":1}]"#,
+        ),
+        ("lone bracket", r#"["{", "["]"#, r#"["{","["]"#),
+        (
+            "bad escape in nested json",
+            r#"["[\"\\u12zz\"]"]"#,
+            r#"["[\"\\u12zz\"]"]"#,
+        ),
+        ("exponent without integer", "-e5", "-0e5"),
+        ("plus sign", "[+5]", "[5]"),
+        ("byte order mark", "\u{feff}[1]", "[1]"),
+        (
+            "empty value",
+            r#"[{"a": }, {"b": 1}]"#,
+            r#"[{"a":null},{"b":1}]"#,
+        ),
+        (
+            "missing commas",
+            r#"[{"a": 1} [2] "b" 3 -4]"#,
+            r#"[{"a":1},[2],"b",3,-4]"#,
+        ),
+        (
+            "short unicode escape",
+            r#"{"a": "\u12", "b": 1}"#,
+            r#"{"a":"","b":1}"#,
+        ),
+        ("signed unicode escape", r#"["\u+041"]"#, r#"[""]"#),
+        (
+            "lone surrogate",
+            r#"{"a": "\uD800", "b": 1}"#,
+            r#"{"a":"","b":1}"#,
+        ),
+        ("surrogate pair", r#"["\uD83D\uDE00"]"#, r#"["😀"]"#),
+        (
+            "single quotes",
+            r#"{'a': 'it"s', 'b': None}"#,
+            r#"{"a":"it\"s","b":null}"#,
+        ),
+        (
+            "apostrophe in garbage",
+            r#"{"a": don't, "b": 2}"#,
+            r#"{"a":null,"b":2}"#,
+        ),
+        (
+            "bracketed text",
+            r#"["[INFO] up", "{name} hi"]"#,
+            r#"["[INFO]up","{name}hi"]"#,
+        ),
+        (
+            "text after nested json",
+            r#"["[1] see note"]"#,
+            r#"["[1]seenote"]"#,
+        ),
+        (
+            "truncated nested json",
+            r#"{"a": "{\"b\": \"c"#,
+            r#"{"a":{"b":"c"}}"#,
+        ),
+        ("truncated nested literal", r#"["[tru"#, "[[true]]"),
+        (
+            "last duplicate wins",
+            r#"{"a": 1, "b": 2, "a": 3}"#,
+            r#"{"b":2,"a":3}"#,
+        ),
+    ];
+
+    for (name, input, want) in cases {
+        let got = fix(input).replace(char::is_whitespace, "");
+        assert_eq!(got, want, "{name}");
+    }
+}
+
+#[test]
+fn test_deep_nesting_is_cut_at_the_limit() {
+    let compact = |input: String| fix(input).replace(char::is_whitespace, "");
+    let nested = |depth: usize, inner: &str| "[".repeat(depth) + inner + &"]".repeat(depth);
+
+    assert_eq!(compact(nested(256, "1")), nested(256, "1"));
+    assert_eq!(
+        compact(format!(r#"[{}, 2]"#, nested(256, r#""]""#))),
+        format!("[{},2]", nested(255, "null"))
+    );
+    assert_eq!(compact("[".repeat(1_000_000)), nested(256, "null"));
 }
