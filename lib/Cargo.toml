@@ -1,12 +1,11 @@
 [package]
 name = "fjson-core"
-version = "0.1.2"
-edition = "2024"
-description = "fjson is a zero-dependency JSON Parser and Fixer. It takes any input and produces valid JSON. No AI involved."
-repository = "https://github.com/matx64/fjson"
+description = "fjson is a zero-dependency JSON parser and fixer. It takes any input and produces valid JSON."
 readme = "README.md"
-license = "MIT"
 keywords = ["json", "parser", "fixer"]
 categories = ["parsing"]
-
-[dependencies]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true

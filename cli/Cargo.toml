@@ -1,7 +1,14 @@
 [package]
 name = "fjson-cli"
-version = "0.1.2"
-edition = "2024"
+description = "Command-line JSON fixer. Reads broken JSON from stdin and writes valid JSON to stdout."
+readme = "README.md"
+keywords = ["json", "parser", "fixer", "cli"]
+categories = ["command-line-utilities"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
 
 [dependencies]
-fjson-core = { path = "../lib" }
+fjson-core.workspace = true

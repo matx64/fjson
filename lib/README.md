@@ -1,83 +1,77 @@
-# fjson
+# fjson-core
 
-**fjson** is a _zero-dependency_ JSON Parser and Fixer. It takes _any_ input and produces valid JSON. No AI involved.
+A JSON parser and fixer with zero dependencies. It takes _any_ input and produces valid JSON. No AI involved.
 
-## Features
-
-- Deserializes everything by default (root and nested).
-- Repairs incomplete JSON by closing missing brackets and strings.
-- Normalizes boolean and null values (e.g., True → true, FALSE → false).
-- Normalizes numbers (removes trailing zeros, fixes invalid formats).
-- Formatting (beautifier).
-- Zero external dependencies.
+This is the library behind [fjson](https://github.com/matx64/fjson), which also has a [web page](https://matx64.github.io/fjson) and a command-line tool.
 
 ## Installation
 
-Add to `Cargo.toml`:
-
-```toml
-[dependencies]
-fjson-core = "0.1"
+```sh
+cargo add fjson-core
 ```
 
-## API
+## Usage
 
-### `fix(input: impl Into<String>) -> String`
-
-Parse and fix JSON input. Returns formatted, valid JSON.
-
-## Examples
-
-### Basic Usage
+The crate has one function, `fix(input: impl Into<String>) -> String`. It returns valid JSON indented with three spaces, and it never returns an error. Input with nothing to recover returns `null`.
 
 ```rust
-fn main() {
-    let broken = r#"{ "user" "foo", "age": 0020, }"#;
-    let fixed = fjson_core::fix(broken);
-    println!("{}", fixed);
-}
+let broken = r#"{ "user" "foo", "age": 0020, }"#;
+
+assert_eq!(
+    fjson_core::fix(broken),
+    r#"{
+   "user": "foo",
+   "age": 20
+}"#
+);
 ```
 
-Output:
-
-```json
-{
-  "user": "foo",
-  "age": 20
-}
-```
-
-### Truncated Logs
+It closes whatever a truncated input left open:
 
 ```rust
-let truncated_log = r#"{"request_id": 123, "status": "success", "data": {"items": [{"id": 1}, {"id": 2}"#;
-let fixed = fjson_core::fix(truncated_log);
+let truncated = r#"{"id": 123, "items": [{"id": 1}, {"id": 2"#;
+
+assert_eq!(
+    fjson_core::fix(truncated),
+    r#"{
+   "id": 123,
+   "items": [
+      {
+         "id": 1
+      },
+      {
+         "id": 2
+      }
+   ]
+}"#
+);
 ```
 
-### Nested JSON Deserialization
+## Nested JSON
+
+`fix` replaces a string that contains a JSON object or array with the parsed value, at any level. It repairs that JSON too. If parsing the string would drop some of its text, the string stays as it is.
 
 ```rust
-let nested = r#"{"payload": "{\"user\": \"alice\", \"role\": \"admin\"}"}"#;
-let fixed = fjson_core::fix(nested);
+let nested = r#"{"payload": "{\"user\": \"alice\"}", "log": "[INFO] started"}"#;
+
+assert_eq!(
+    fjson_core::fix(nested),
+    r#"{
+   "payload": {
+      "user": "alice"
+   },
+   "log": "[INFO] started"
+}"#
+);
 ```
 
-Output:
+## Limits
 
-```json
-{
-  "payload": {
-    "user": "alice",
-    "role": "admin"
-  }
-}
-```
-
-## Use Cases
-
-- **Truncated logs** - Recover valid JSON from log entries that were cut off
-- **Minified JSON** - Beautify compressed JSON
-- **Partial responses** - Handle incomplete API responses
-- **Data validation** - Quick fix for malformed JSON from unreliable sources
+- `fix` reads one JSON value and ignores anything after it.
+- The value must come first. `fix` does not search for JSON inside other text.
+- Object keys need single or double quotes. `fix` does not support unquoted keys and loses their values.
+- When a key repeats, the last value wins.
+- `fix` replaces arrays and objects nested deeper than 256 levels with `null`.
 
 ## License
 
